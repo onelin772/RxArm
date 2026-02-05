@@ -1,268 +1,171 @@
 # RxArm 6-DOF Robot Arm
 
-基于达妙电机的六轴机械臂ROS2控制系统，集成了ros2_control和MoveIt进行运动规划和逆运动学求解。
-
 ## 目录结构
 
 ```
-RxArm/
+rx_arm/
 ├── src/
-│   ├── rx_arm_bringup/           # 启动包
-│   │   ├── launch/
-│   │   │   ├── view_robot.launch.py
-│   │   │   └── rx_arm_control.launch.py
-│   │   ├── config/
-│   │   │   └── rx_arm_controllers.yaml
-│   │   ├── CMakeLists.txt
-│   │   └── package.xml
-│   │
-│   ├── rx_arm_hardware_interface/ # 硬件接口包
-│   │   ├── include/
-│   │   │   ├── rx_arm_hardware_interface.hpp
-│   │   │   └── rx_arm_motor_driver.hpp
-│   │   ├── src/
-│   │   │   ├── rx_arm_hardware_interface.cpp
-│   │   │   ├── rx_arm_motor_driver.cpp
-│   │   │   └── rx_arm_motor_test.cpp
-│   │   ├── config/
-│   │   │   └── rx_arm_hardware.yaml
-│   │   ├── launch/
-│   │   │   └── motor_test.launch.py
-│   │   ├── lib/
-│   │   │   └── libdm_device.so
-│   │   ├── CMakeLists.txt
-│   │   └── package.xml
-│   │
-│   ├── rx_arm_description/        # 机器人描述包
-│   │   ├── urdf/
-│   │   │   ├── rx_arm.urdf.xacro
-│   │   │   └── macros.xacro
-│   │   ├── srdf/
-│   │   │   └── rx_arm.srdf
-│   │   ├── meshes/
-│   │   │   ├── visual/
-│   │   │   └── collision/
-│   │   ├── CMakeLists.txt
-│   │   └── package.xml
-│   │
-│   └── rx_arm_moveit_config/      # MoveIt配置包
-│       ├── launch/
-│       │   └── rx_arm_moveit.launch.py
-│       ├── config/
-│       │   ├── moveit_config.yaml
-│       │   ├── kinematics.yaml
-│       │   ├── ompl_planning.yaml
-│       │   ├── moveit_controllers.yaml
-│       │   ├── trajectory_execution.yaml
-│       │   └── sensors_3d.yaml
-│       ├── CMakeLists.txt
-│       └── package.xml
-│
-└── README.md
+│   ├── dmbot_serial/           # 达妙电机控制包
+│   │   ├── include/            # 头文件
+│   │   ├── src/                # 源代码
+│   │   │   ├── protocol/       # 通信协议实现
+│   │   │   ├── motor_controller_node.cpp  # ROS2电机控制节点
+│   │   │   └── test.cpp        # 测试程序
+│   │   ├── CMakeLists.txt      # CMake配置
+│   │   └── package.ros2.xml    # ROS2包配置
+│   └── rx_arm_describtion/     # 机械臂描述包
+│       ├── meshes/             # 网格模型文件
+│       │   ├── collision/      # 碰撞模型
+│       │   └── visual/         # 视觉模型
+│       ├── rviz/               # RViz配置文件
+│       ├── TRLC-DK1-Follower.urdf  # URDF模型
+│       ├── TRLC-DK1-Follower.srdf  # SRDF配置
+│       ├── CMakeLists.txt      # CMake配置
+│       └── package.xml         # ROS包配置
+├── install/                    # 安装目录
+├── build/                      # 构建目录
+└── log/                        # 日志目录
 ```
 
 ## 硬件配置
 
+- Ubuntu 22.04 x86_64 操作系统
+- ROS2 Humble 版本
 - 6个达妙DM4310电机
 - USB转CANFD设备
 - 6轴机械臂结构
 
 ## 使用说明
 
-### 1. 编译项目
+### 1. 配置CAN接口
 
 ```bash
-cd ~/RxArm
-colcon build --packages-select rx_arm_description
-colcon build --packages-select rx_arm_hardware_interface
-colcon build --packages-select rx_arm_bringup
-colcon build --packages-select rx_arm_moveit_config
+# 启用CAN接口
+sudo ip link set can0 up type can bitrate 1000000
+
+# 如果使用CANFD
+sudo ip link set can0 up type can bitrate 1000000 dbitrate 5000000 fd on
 ```
 
-### 2. 电机测试
+### 2. 构建项目
 
 ```bash
+# 进入工作空间
+cd /home/abc/rx_arm
+
+# 构建所有包
+colcon build
+
+# 或仅构建特定包
+colcon build --packages-select dmbot_serial rx_arm_describtion
+
+# 刷新环境
 source install/setup.bash
-ros2 launch rx_arm_hardware_interface motor_test.launch.py
 ```
 
-### 3. 启动机械臂控制
+### 3. 启动机器人模型显示
 
 ```bash
-source install/setup.bash
-ros2 launch rx_arm_bringup rx_arm_control.launch.py
+# 启动RViz显示机器人模型
+ros2 launch rx_arm_describtion display.launch.py
+
+# 如果不需要GUI
+ros2 launch rx_arm_describtion display.launch.py gui:=false
 ```
 
-### 4. 启动MoveIt
+### 4. 运行电机控制节点
 
 ```bash
-source install/setup.bash
-ros2 launch rx_arm_moveit_config rx_arm_moveit.launch.py
+# 运行电机控制节点
+ros2 run dmbot_serial motor_controller_node
+
+# 使用参数运行
+ros2 run dmbot_serial motor_controller_node --ros-args \
+  -p can_interface:=can0 \
+  -p motor_ids:=[1,2,3,4,5,6] \
+  -p motor_types:=["DM4310","DM4310","DM4310","DM4310","DM4310","DM4310"] \
+  -p control_mode:=0 \
+  -p use_canfd:=true
 ```
 
 ## 控制接口
 
-### 关节轨迹控制
+### 1. 电机命令接口
+
+#### 话题名称：`motor_commands`
+#### 消息类型：`std_msgs/msg/Float64MultiArray`
+
+#### 命令格式
+
+- **MIT模式**（位置、速度、力矩控制）：
+  ```
+  [motor_id, 3, kp, kd, q, dq, tau]
+  ```
+  - `motor_id`：电机ID
+  - `kp`：位置增益
+  - `kd`：速度增益
+  - `q`：目标位置（弧度）
+  - `dq`：目标速度（弧度/秒）
+  - `tau`：目标力矩（牛顿·米）
+
+- **位置速度模式**：
+  ```
+  [motor_id, 0, pos, vel]
+  ```
+  - `pos`：目标位置（弧度）
+  - `vel`：目标速度（弧度/秒）
+
+- **速度模式**：
+  ```
+  [motor_id, 1, vel]
+  ```
+  - `vel`：目标速度（弧度/秒）
+
+#### 示例
 
 ```bash
-# 发送关节轨迹命令
-ros2 topic pub /rx_arm_controller/joint_trajectory trajectory_msgs/msg/JointTrajectory "
-header:
-  frame_id: ''
-joint_names: [joint1, joint2, joint3, joint4, joint5, joint6]
-points:
-- positions: [0.0, 0.5, 0.0, 0.5, 0.0, 0.0]
-  velocities: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-  time_from_start: {sec: 2, nanosec: 0}"
+# MIT模式命令：电机1，kp=100，kd=1，位置=0，速度=0，力矩=0
+ros2 topic pub /motor_commands std_msgs/msg/Float64MultiArray "{
+  data: [1, 3, 100.0, 1.0, 0.0, 0.0, 0.0]
+}"
+
+# 速度控制命令：电机2，速度=0.5弧度/秒
+ros2 topic pub /motor_commands std_msgs/msg/Float64MultiArray "{
+  data: [2, 1, 0.5]
+}"
 ```
 
-### 夹爪控制
+### 2. 关节状态接口
 
-```bash
-# 打开夹爪
-ros2 topic pub /gripper_controller/gripper_command control_msgs/msg/GripperCommand "
-command: 0.0
-max_effort: 10.0"
+#### 话题名称：`joint_states`
+#### 消息类型：`sensor_msgs/msg/JointState`
 
-# 关闭夹爪
-ros2 topic pub /gripper_controller/gripper_command control_msgs/msg/GripperCommand "
-command: -0.04
-max_effort: 10.0"
-```
+包含机械臂各关节的位置、速度和力矩信息。
 
-## MoveIt API使用
+## 项目进展
 
-### Python示例
+### 已完成功能
 
-```python
-#!/usr/bin/env python3
+1. **达妙电机ROS2集成**
+   - 支持CAN/CANFD通信
+   - 支持多种控制模式（MIT、位置速度、速度）
+   - 实时发布电机状态
 
-import rclpy
-from rclpy.node import Node
-import moveit_commander
-import moveit_msgs.msg
-import geometry_msgs.msg
+2. **机械臂模型**
+   - URDF模型创建
+   - 网格模型加载
+   - RViz可视化配置
 
-class RxArmMoveItExample(Node):
-    def __init__(self):
-        super().__init__('rx_arm_moveit_example')
-        
-        # Initialize moveit_commander
-        moveit_commander.roscpp_initialize(sys.argv)
-        
-        # Instantiate a RobotCommander object
-        self.robot = moveit_commander.RobotCommander()
-        
-        # Instantiate a PlanningSceneInterface object
-        self.scene = moveit_commander.PlanningSceneInterface()
-        
-        # Instantiate a MoveGroupCommander for the arm
-        self.arm_group = moveit_commander.MoveGroupCommander("arm")
-        
-        # Instantiate a MoveGroupCommander for the gripper
-        self.gripper_group = moveit_commander.MoveGroupCommander("gripper")
-        
-        # Create a DisplayTrajectory publisher
-        self.display_trajectory_publisher = self.create_publisher(
-            moveit_msgs.msg.DisplayTrajectory, '/move_group/display_planned_path', 10)
-        
-        # Getting Basic Information
-        self.planning_frame = self.arm_group.get_planning_frame()
-        self.eef_link = self.arm_group.get_end_effector_link()
-        self.group_names = self.robot.get_group_names()
-    
-    def go_to_joint_state(self, joint_values):
-        """Go to specified joint values"""
-        self.arm_group.set_joint_value_target(joint_values)
-        self.arm_group.go(wait=True)
-        self.arm_group.stop()
-        current_joints = self.arm_group.get_current_joint_values()
-        return all_close(joint_values, current_joints, 0.01)
-    
-    def go_to_pose_goal(self, pose_goal):
-        """Go to specified pose goal"""
-        self.arm_group.set_pose_target(pose_goal)
-        self.arm_group.go(wait=True)
-        self.arm_group.stop()
-        current_pose = self.arm_group.get_current_pose().pose
-        return all_close(pose_goal, current_pose, 0.01)
-    
-    def plan_cartesian_path(self, waypoints, scale=1):
-        """Plan a Cartesian path"""
-        (plan, fraction) = self.arm_group.compute_cartesian_path(
-            waypoints,
-            0.01,  # eef_step
-            0.0)   # jump_threshold
-        return plan, fraction
-    
-    def display_trajectory(self, plan):
-        """Display a trajectory in RViz"""
-        display_trajectory = moveit_msgs.msg.DisplayTrajectory()
-        display_trajectory.trajectory_start = self.robot.get_current_state()
-        display_trajectory.trajectory.append(plan)
-        self.display_trajectory_publisher.publish(display_trajectory)
-    
-    def execute_plan(self, plan):
-        """Execute a plan"""
-        self.arm_group.execute(plan, wait=True)
-    
-    def open_gripper(self):
-        """Open the gripper"""
-        self.gripper_group.set_named_target("open")
-        self.gripper_group.go(wait=True)
-        self.gripper_group.stop()
-    
-    def close_gripper(self):
-        """Close the gripper"""
-        self.gripper_group.set_named_target("close")
-        self.gripper_group.go(wait=True)
-        self.gripper_group.stop()
+3. **机器人状态发布**
+   - 关节状态发布
+   - TF变换发布
 
-def all_close(goal, actual, tolerance):
-    """Helper function to check if values are within tolerance"""
-    if type(goal) is list:
-        for index in range(len(goal)):
-            if abs(actual[index] - goal[index]) > tolerance:
-                return False
-    elif type(goal) is geometry_msgs.msg.PoseStamped:
-        return all_close(goal.pose, actual.pose, tolerance)
-    elif type(goal) is geometry_msgs.msg.Pose:
-        return all_close(pose_to_list(goal), pose_to_list(actual), tolerance)
-    return True
+### 待实现功能
 
-def main(args=None):
-    rclpy.init(args=args)
-    
-    try:
-        rx_arm_example = RxArmMoveItExample()
-        
-        # Go to home position
-        joint_home = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-        rx_arm_example.go_to_joint_state(joint_home)
-        
-        # Open gripper
-        rx_arm_example.open_gripper()
-        
-        # Go to up position
-        joint_up = [0.0, -1.57, 1.57, 0.0, 0.0, 0.0]
-        rx_arm_example.go_to_joint_state(joint_up)
-        
-        # Close gripper
-        rx_arm_example.close_gripper()
-        
-        # Return to home
-        rx_arm_example.go_to_joint_state(joint_home)
-        
-    except KeyboardInterrupt:
-        pass
-    except Exception as e:
-        print(e)
-    
-    rclpy.shutdown()
-
-if __name__ == '__main__':
-    main()
-```
+1. 逆运动学控制
+2. 运动规划
+3. 末端执行器控制
+4. 碰撞检测
 
 ## 注意事项
 
@@ -270,9 +173,28 @@ if __name__ == '__main__':
 2. 确保所有电机都已正确接线，并在末端电机接一个120欧的终端电阻
 3. 首次使用前，建议先运行电机测试程序，确保每个电机都能正常工作
 4. 在实际应用中，请根据需要调整控制参数和限位值
+5. 启动RViz前，请确保已启用CAN接口
 
 ## 故障排除
 
-1. 如果电机无法使能，请检查设备序列号是否正确
-2. 如果运动规划失败，请检查关节限位和碰撞检测设置
-3. 如果夹爪无法正常工作，请检查夹爪控制器的配置
+1. **电机无法使能**：
+   - 检查CAN接口是否正确配置
+   - 检查电机ID是否正确
+   - 检查设备权限（是否需要sudo）
+
+2. **RViz中看不到机器人模型**：
+   - 检查URDF文件中的网格资源路径是否正确
+   - 确保已构建并安装了rx_arm_describtion包
+   - 检查rviz配置文件是否正确
+
+3. **运动规划失败**：
+   - 检查关节限位和碰撞检测设置
+   - 确保机器人处于安全起始位置
+
+4. **夹爪无法正常工作**：
+   - 检查夹爪控制器的配置
+   - 确保夹爪电机已正确接线
+
+## 联系方式
+
+如有问题或建议，请联系项目维护人员。

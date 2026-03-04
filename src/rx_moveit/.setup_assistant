@@ -1,0 +1,25 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: rx_arm_describtion
+    relative_path: TRLC-DK1-Follower.urdf
+  srdf:
+    relative_path: config/TRLC-DK1-Follower.srdf
+  package_settings:
+    author_name: Rx lin
+    author_email: 836970853@qq.com
+    generated_timestamp: 1772635110
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
+  modified_urdf:
+    xacros:
+      - control_xacro
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity

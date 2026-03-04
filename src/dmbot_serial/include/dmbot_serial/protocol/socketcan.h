@@ -55,6 +55,8 @@ private:
   ifreq interface_request_{};
   sockaddr_can address_{};
   pthread_t receiver_thread_id_{};
+  std::string interface_name_;
+  int thread_priority_ = 50;
 
 public:
   /**
@@ -79,6 +81,11 @@ public:
    * \returns \c true if it successfully open and bind socket.
    */
   bool open(const std::string& interface, boost::function<void(const canfd_frame& frame)> handler, int thread_priority);
+  /** \brief Reopen the socket.
+   *
+   * \returns \c true if it successfully reopen socket.
+   */
+  bool reopen();
   /** \brief Close and unbind socket.
    *
    */
@@ -102,7 +109,7 @@ public:
    * Pointer to a function which shall be called
    * when frames are being received from the CAN bus
    */
-  boost::function<void(const canfd_frame& frame)> reception_handler;
+  boost::function<void(const canfd_frame& frame)> reception_handler_;
 };
 
 }  // namespace can

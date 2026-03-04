@@ -1,0 +1,50 @@
+# Controller configuration for ROS2 Control
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Control loop frequency in Hz
+
+# Joint State Broadcaster
+joint_state_broadcaster:
+  type: joint_state_broadcaster/JointStateBroadcaster
+  ros__parameters:
+    use_local_topics: true
+
+# Position Controllers
+position_controllers:
+  type: position_controllers/JointGroupPositionController
+  ros__parameters:
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+    interface_name: position
+
+# Velocity Controllers (optional)
+velocity_controllers:
+  type: velocity_controllers/JointGroupVelocityController
+  ros__parameters:
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+    interface_name: velocity
+
+# Effort Controllers (optional, if supported)
+effort_controllers:
+  type: effort_controllers/JointGroupEffortController
+  ros__parameters:
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+    interface_name: effort

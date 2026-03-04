@@ -185,7 +185,7 @@ int main(int argc, char** argv) {
     
     // 关闭ROS2
     rclcpp::shutdown();
-    
+
     std::cout << "Program exited safely." << std::endl;
     return 0;
 }

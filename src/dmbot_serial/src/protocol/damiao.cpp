@@ -9,7 +9,7 @@ namespace damiao
 Limit_param limit_param[Num_Of_Motor]=
 {
         {12.566, 50, 5},   // DM3507         check 
-        {12.5, 30, 10},   // DM4310          check
+        {3.1415, 30, 10},   // DM4310          check
         {12.5, 50, 10},   // DM4310_48V
         {12.5, 10, 28},   // DM4340          check
         {12.5, 20, 28},   // DM4340_48V      check
@@ -298,8 +298,28 @@ void Motor_Control::refresh_motor_status(Motor& motor)
     }
 }
 
+void Motor_Control::check_and_reconnect()
+{
+    static auto last_reconnect_time = std::chrono::steady_clock::now();
+    auto now = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = now - last_reconnect_time;
+
+    if (!socket_can_.isOpen() && elapsed.count() >= 5.0) {
+        std::cerr << "[INFO] Attempting to reconnect CAN interface..." << std::endl;
+        socket_can_.close();
+        bool success = socket_can_.reopen();
+        if (success) {
+            std::cerr << "[INFO] Successfully reconnected CAN interface!" << std::endl;
+        } else {
+            std::cerr << "[ERROR] Failed to reconnect CAN interface!" << std::endl;
+        }
+        last_reconnect_time = now;
+    }
+}
+
 void Motor_Control::control_cmd(uint16_t id, uint8_t cmd)
 {
+    check_and_reconnect();
     if(current_can_mode_==0){
         can_frame frame{};
         frame.can_id = id;
@@ -333,6 +353,7 @@ void Motor_Control::control_cmd(uint16_t id, uint8_t cmd)
 
 void Motor_Control::write_motor_param(Motor &DM_Motor,uint8_t RID,const uint8_t data[4])
 {
+    check_and_reconnect();
     read_write_save=true;//发送写参数命令，返回的数据和常规返回的不一样，需要单独处理
     uint16_t id = DM_Motor.GetCanId();
     uint8_t can_low = id & 0xff;
@@ -375,6 +396,7 @@ void Motor_Control::set_zero_position(Motor &DM_Motor)
 
 void Motor_Control::control_mit(Motor &DM_Motor, float kp, float kd, float q, float dq, float tau)
 {
+    check_and_reconnect();
     // 位置、速度和扭矩采用线性映射的关系将浮点型数据转换成有符号的定点数据
     static auto float_to_uint = [](float x, float xmin, float xmax, uint8_t bits) -> uint16_t {
         float span = xmax - xmin;
@@ -430,6 +452,7 @@ void Motor_Control::control_mit(Motor &DM_Motor, float kp, float kd, float q, fl
 
 void Motor_Control::control_pos_vel(Motor &DM_Motor,float pos,float vel)
 {
+    check_and_reconnect();
     uint16_t id = DM_Motor.GetCanId();
     if(motors.find(id) == motors.end())
     {
@@ -473,6 +496,7 @@ void Motor_Control::control_pos_vel(Motor &DM_Motor,float pos,float vel)
 
 void Motor_Control::control_vel(Motor &DM_Motor,float vel)
 {
+    check_and_reconnect();
     uint16_t id =DM_Motor.GetCanId();
     if(motors.find(id) == motors.end())
     {
@@ -702,4 +726,3 @@ void Motor_Control::canframeCallback(const canfd_frame& frame)
 
 }
 }
-        

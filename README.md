@@ -1,5 +1,6 @@
 # RxArm 6-DOF Robot Arm
 
+
 ## 目录结构
 
 ```
@@ -9,7 +10,7 @@ rx_arm/
 │   │   ├── include/            # 头文件
 │   │   ├── src/                # 源代码
 │   │   │   ├── protocol/       # 通信协议实现
-│   │   │   ├── motor_controller_node.cpp  # ROS2电机控制节点
+│   │   │   ├── motor_controller_node.cpp  # ROS2电机控制节点（新在
 │   │   │   └── test.cpp        # 测试程序
 │   │   ├── CMakeLists.txt      # CMake配置
 │   │   └── package.ros2.xml    # ROS2包配置
@@ -162,10 +163,12 @@ ros2 topic pub /motor_commands std_msgs/msg/Float64MultiArray "{
 
 ### 待实现功能
 
-1. 逆运动学控制
-2. 运动规划
-3. 末端执行器控制
-4. 碰撞检测
+1. 重力补偿
+2. 逆运动学控制
+3. 运动规划
+4. 视觉引导
+5. 接入多模态大模型
+
 
 ## 注意事项
 
@@ -195,6 +198,4 @@ ros2 topic pub /motor_commands std_msgs/msg/Float64MultiArray "{
    - 检查夹爪控制器的配置
    - 确保夹爪电机已正确接线
 
-## 联系方式
 
-如有问题或建议，请联系项目维护人员。

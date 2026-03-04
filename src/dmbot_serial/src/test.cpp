@@ -39,8 +39,8 @@ int main(int argc, char** argv)
       std::vector<damiao::DmActData> init_data2;
         init_data.push_back(damiao::DmActData{.motorType = damiao::DM4310,
                                             .mode = damiao::MIT_MODE,
-                                            .can_id=canid1,
-                                            .mst_id=mstid1 });
+                                            .can_id=canid4,
+                                            .mst_id=mstid4 });
         // init_data.push_back(damiao::DmActData{.motorType = damiao::DM6248P,
         //                                     .mode = damiao::MIT_MODE,
         //                                     .can_id=canid2,
@@ -66,10 +66,10 @@ int main(int argc, char** argv)
         //                                         .mode = damiao::POS_VEL_MODE,
         //                                         .can_id=canid1,
         //                                         .mst_id=mstid1 });
-        init_data2.push_back(damiao::DmActData{.motorType = damiao::DM4310,
-                                            .mode = damiao::MIT_MODE,
-                                            .can_id=canid2,
-                                            .mst_id=mstid2 });
+        // init_data2.push_back(damiao::DmActData{.motorType = damiao::DM4310,
+        //                                     .mode = damiao::MIT_MODE,
+        //                                     .can_id=canid2,
+        //                                     .mst_id=mstid2 });
         // init_data2.push_back(damiao::DmActData{.motorType = damiao::DM6248P,
         //                                         .mode = damiao::MIT_MODE,
         //                                         .can_id=canid3,

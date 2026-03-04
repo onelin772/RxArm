@@ -2,7 +2,7 @@
 
 ## 1. 简介
 
-这是一个基于ROS2 Humble的达妙电机控制包，用于通过CAN/CANFD接口控制达妙系列电机。
+这是一个基于ROS2 Humble的达妙电机控制包，用于通过CANFD接口控制达妙系列电机。
 
 ## 2. 功能特性
 
@@ -58,7 +58,12 @@ ros2 run dmbot_serial motor_controller_node
 #### 4.2.2 使用参数运行
 
 ```bash
-ros2 run dmbot_serial motor_controller_node --ros-args \n  -p can_interface:=can0 \n  -p motor_ids:=[1,2] \n  -p motor_types:=["DM4310","DM4310"] \n  -p control_mode:=0 \n  -p use_canfd:=true
+ros2 run dmbot_serial motor_controller_node --ros-args \
+  -p can_interface:=can0 \
+  -p motor_ids:=[4] \
+  -p motor_types:=["DM4310"] \
+  -p control_mode:=0 \
+  -p use_canfd:=true
 ```
 
 ### 4.3 参数说明
@@ -108,9 +113,7 @@ ros2 run dmbot_serial motor_controller_node --ros-args \n  -p can_interface:=can
 
 #### 设置电机1的位置（MIT模式）
 ```bash
-ros2 topic pub /motor_commands std_msgs/msg/Float64MultiArray "{
-  data: [1, 3, 100.0, 1.0, 1.57, 0.0, 0.0]
-}"
+
 ```
 
 #### 设置电机2的速度（速度模式）

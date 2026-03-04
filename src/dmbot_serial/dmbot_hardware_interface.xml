@@ -1,0 +1,5 @@
+<library path="motor">
+  <class name="dmbot_serial_hardware/DmbotHardwareInterface" type="dmbot_serial_hardware::DmbotHardwareInterface" base_class_type="hardware_interface::SystemInterface">
+    <description>达妙电机硬件接口</description>
+  </class>
+</library>

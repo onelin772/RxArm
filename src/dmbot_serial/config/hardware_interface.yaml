@@ -1,0 +1,84 @@
+# Hardware interface configuration for dmbot serial motor controller
+
+robot_description:
+  ros__parameters:
+    robot_description_content: |
+      <robot name="dmbot_robot">
+        <!-- Base link -->
+        <link name="base_link" />
+        
+        <!-- Joint 1 -->
+        <link name="link1" />
+        <joint name="joint1" type="revolute">
+          <parent link="base_link" />
+          <child link="link1" />
+          <origin xyz="0 0 0" rpy="0 0 0" />
+          <axis xyz="0 0 1" />
+          <limit lower="-3.1416" upper="3.1416" effort="100" velocity="10" />
+          <joint_properties damping="0.0" friction="0.0" />
+        </joint>
+        
+        <!-- Joint 2 -->
+        <link name="link2" />
+        <joint name="joint2" type="revolute">
+          <parent link="link1" />
+          <child link="link2" />
+          <origin xyz="0 0 0.1" rpy="0 0 0" />
+          <axis xyz="0 1 0" />
+          <limit lower="-3.1416" upper="3.1416" effort="100" velocity="10" />
+          <joint_properties damping="0.0" friction="0.0" />
+        </joint>
+        
+        <!-- Joint 3 -->
+        <link name="link3" />
+        <joint name="joint3" type="revolute">
+          <parent link="link2" />
+          <child link="link3" />
+          <origin xyz="0 0 0.1" rpy="0 0 0" />
+          <axis xyz="0 1 0" />
+          <limit lower="-3.1416" upper="3.1416" effort="100" velocity="10" />
+          <joint_properties damping="0.0" friction="0.0" />
+        </joint>
+        
+        <!-- Joint 4 -->
+        <link name="link4" />
+        <joint name="joint4" type="revolute">
+          <parent link="link3" />
+          <child link="link4" />
+          <origin xyz="0 0 0.1" rpy="0 0 0" />
+          <axis xyz="0 1 0" />
+          <limit lower="-3.1416" upper="3.1416" effort="100" velocity="10" />
+          <joint_properties damping="0.0" friction="0.0" />
+        </joint>
+        
+        <!-- Joint 5 -->
+        <link name="link5" />
+        <joint name="joint5" type="revolute">
+          <parent link="link4" />
+          <child link="link5" />
+          <origin xyz="0 0 0.1" rpy="0 0 0" />
+          <axis xyz="1 0 0" />
+          <limit lower="-3.1416" upper="3.1416" effort="100" velocity="10" />
+          <joint_properties damping="0.0" friction="0.0" />
+        </joint>
+        
+        <!-- Joint 6 -->
+        <link name="link6" />
+        <joint name="joint6" type="revolute">
+          <parent link="link5" />
+          <child link="link6" />
+          <origin xyz="0 0 0.1" rpy="0 0 0" />
+          <axis xyz="0 1 0" />
+          <limit lower="-3.1416" upper="3.1416" effort="100" velocity="10" />
+          <joint_properties damping="0.0" friction="0.0" />
+        </joint>
+      </robot>
+
+# Hardware interface configuration
+dmbot_hardware:
+  ros__parameters:
+    can_interface: "can0"
+    motor_ids: "1,2,3,4,5,6"
+    motor_types: "DM4310,DM4310,DM4310,DM4310,DM4310,DM4310"
+    control_mode: "0"  # 0: MIT, 1: POS_VEL, 2: VEL, 3: POS_FORCE
+    use_canfd: "true"

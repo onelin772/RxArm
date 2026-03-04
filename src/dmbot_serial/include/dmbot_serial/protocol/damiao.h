@@ -244,6 +244,7 @@ class Motor_Control
 
  private:
     void control_cmd(uint16_t id, uint8_t cmd);
+    void check_and_reconnect();
 
     void write_motor_param(Motor &DM_Motor,uint8_t RID,const uint8_t data[4]);
     static bool is_in_ranges(int number) {

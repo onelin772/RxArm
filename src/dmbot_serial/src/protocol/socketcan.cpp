@@ -39,7 +39,10 @@
 #include <sys/ioctl.h>
 #include <utility>
 #include <linux/can.h>        
-#include <linux/can/raw.h> 
+#include <linux/can/raw.h>
+#include <fcntl.h>
+#include <errno.h>
+#include <string.h> 
 
 namespace damiao
 {
@@ -66,13 +69,18 @@ void SocketCAN::log_throttled_error(const std::string& interface_name) const{
   }
 }
 
+bool SocketCAN::reopen()
+{
+  std::cerr << "[INFO] Attempting to reopen CAN interface: " << interface_name_ << std::endl;
+  return open(interface_name_, reception_handler_, thread_priority_);
+}
 
 bool SocketCAN::open(const std::string& interface, boost::function<void(const canfd_frame& frame)> handler,
                      int thread_priority)
 {
-  //在static void* socketcan_receiver_thread(void* argv)这个函数里
-  //sock->reception_handler(rx_frame);
-  reception_handler = std::move(handler);
+  interface_name_ = interface;
+  reception_handler_ = std::move(handler);
+  thread_priority_ = thread_priority;
   // Request a socket
   sock_fd_ = socket(PF_CAN, SOCK_RAW, CAN_RAW);//socket() 函数返回一个 socketcan 的句柄，后续的操作都是基于这个句柄的。
   if (sock_fd_ == -1)
@@ -131,33 +139,156 @@ void SocketCAN::close()
 
 bool SocketCAN::isOpen() const
 {
-  return (sock_fd_ != -1);
+  if (sock_fd_ == -1) {
+    return false;
+  }
+  // Check if socket is actually valid
+  int error = 0;
+  socklen_t len = sizeof(error);
+  if (getsockopt(sock_fd_, SOL_SOCKET, SO_ERROR, &error, &len) != 0 || error != 0) {
+    return false;
+  }
+  return true;
 }
 
 void SocketCAN::write(can_frame* frame) const
 {
   if (!isOpen())
   {
-    //ROS_ERROR_THROTTLE(5., "Unable to write: Socket %s not open", interface_request_.ifr_name);
+    static auto last_reconnect_time = std::chrono::steady_clock::now();
+    auto now = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = now - last_reconnect_time;
+    
+    if (elapsed.count() >= 0.5) {
+      std::cerr << "[ERROR] Socket " << interface_request_.ifr_name << " is not open, attempting to reopen..." << std::endl;
+      
+      // Create a non-const copy to call reopen
+      SocketCAN* non_const_this = const_cast<SocketCAN*>(this);
+      non_const_this->close();
+      bool success = non_const_this->reopen();
+      
+      if (success) {
+        std::cerr << "[INFO] Successfully reopened Socket " << interface_request_.ifr_name << std::endl;
+      } else {
+        std::cerr << "[ERROR] Failed to reopen Socket " << interface_request_.ifr_name << std::endl;
+      }
+      
+      last_reconnect_time = now;
+    }
+    
     log_throttled_error(interface_request_.ifr_name);
     return;
   }
-  if (::write(sock_fd_, frame, sizeof(can_frame)) == -1)
-    //ROS_DEBUG_THROTTLE(5., "Unable to write: The %s tx buffer may be full", interface_request_.ifr_name);
+  
+  // Try to write with a small timeout
+  fd_set write_fds;
+  struct timeval timeout;
+  FD_ZERO(&write_fds);
+  FD_SET(sock_fd_, &write_fds);
+  
+  timeout.tv_sec = 0;
+  timeout.tv_usec = 50000; // 50ms timeout
+  
+  int result = select(sock_fd_ + 1, nullptr, &write_fds, nullptr, &timeout);
+  
+  if (result > 0 && FD_ISSET(sock_fd_, &write_fds)) {
+    if (::write(sock_fd_, frame, sizeof(can_frame)) == -1) {
+      std::cerr << "[ERROR] Write failed: " << strerror(errno) << std::endl;
+      
+      // Only mark socket as invalid for critical errors, not buffer full
+      if (errno != ENOSPC) {
+        SocketCAN* non_const_this = const_cast<SocketCAN*>(this);
+        non_const_this->close();
+      } else {
+        // Handle buffer full gracefully
+        std::cerr << "[WARN] CAN buffer full, message dropped" << std::endl;
+      }
+      
+      log_throttled_error(interface_request_.ifr_name);
+    }
+  } else if (result == 0) {
+    // Timeout, buffer still full
+    std::cerr << "[WARN] CAN write timeout, message dropped" << std::endl;
     log_throttled_error(interface_request_.ifr_name);
+  } else {
+    // Select error
+    std::cerr << "[ERROR] Select failed: " << strerror(errno) << std::endl;
+    
+    SocketCAN* non_const_this = const_cast<SocketCAN*>(this);
+    non_const_this->close();
+    
+    log_throttled_error(interface_request_.ifr_name);
+  }
 }
 
 void SocketCAN::write2(canfd_frame* frame) const
 {
   if (!isOpen())
   {
-    //ROS_ERROR_THROTTLE(5., "Unable to write: Socket %s not open", interface_request_.ifr_name);
+    static auto last_reconnect_time = std::chrono::steady_clock::now();
+    auto now = std::chrono::steady_clock::now();
+    std::chrono::duration<double> elapsed = now - last_reconnect_time;
+    
+    if (elapsed.count() >= 0.5) {
+      std::cerr << "[ERROR] Socket " << interface_request_.ifr_name << " is not open, attempting to reopen..." << std::endl;
+      
+      // Create a non-const copy to call reopen
+      SocketCAN* non_const_this = const_cast<SocketCAN*>(this);
+      non_const_this->close();
+      bool success = non_const_this->reopen();
+      
+      if (success) {
+        std::cerr << "[INFO] Successfully reopened Socket " << interface_request_.ifr_name << std::endl;
+      } else {
+        std::cerr << "[ERROR] Failed to reopen Socket " << interface_request_.ifr_name << std::endl;
+      }
+      
+      last_reconnect_time = now;
+    }
+    
     log_throttled_error(interface_request_.ifr_name);
     return;
   }
-  if (::write(sock_fd_, frame, sizeof(canfd_frame)) == -1)
-    //ROS_DEBUG_THROTTLE(5., "Unable to write: The %s tx buffer may be full", interface_request_.ifr_name);
+  
+  // Try to write with a small timeout
+  fd_set write_fds;
+  struct timeval timeout;
+  FD_ZERO(&write_fds);
+  FD_SET(sock_fd_, &write_fds);
+  
+  timeout.tv_sec = 0;
+  timeout.tv_usec = 50000; // 50ms timeout
+  
+  int result = select(sock_fd_ + 1, nullptr, &write_fds, nullptr, &timeout);
+  
+  if (result > 0 && FD_ISSET(sock_fd_, &write_fds)) { 
+    if (::write(sock_fd_, frame, sizeof(canfd_frame)) == -1) {
+      std::cerr << "[ERROR] Write failed: " << strerror(errno) << std::endl;
+      
+      // Only mark socket as invalid for critical errors, not buffer full
+      if (errno != ENOSPC) {
+        SocketCAN* non_const_this = const_cast<SocketCAN*>(this);
+        non_const_this->close();
+      } else {
+        // Handle buffer full gracefully
+        std::cerr << "[WARN] CAN buffer full, message dropped" << std::endl;
+      }
+      
+      log_throttled_error(interface_request_.ifr_name);
+    }
+  } else if (result == 0) {
+    // Timeout, buffer still full
+    std::cerr << "[WARN] CAN write timeout, message dropped" << std::endl;
     log_throttled_error(interface_request_.ifr_name);
+  } else {
+    // Select error
+    std::cerr << "[ERROR] Select failed: " << strerror(errno) << std::endl;
+    
+    SocketCAN* non_const_this = const_cast<SocketCAN*>(this);
+    non_const_this->close();
+    
+    log_throttled_error(interface_request_.ifr_name);
+  }
 }
 
 static void* socketcan_receiver_thread(void* argv)
@@ -194,8 +325,8 @@ static void* socketcan_receiver_thread(void* argv)
       size_t len = read(sock->sock_fd_, &rx_frame, CANFD_MTU);
       if (len < 0)
         continue;
-      if (sock->reception_handler != nullptr)
-        sock->reception_handler(rx_frame);
+      if (sock->reception_handler_ != nullptr)
+        sock->reception_handler_(rx_frame);
     }
   }
    // 标记接收线程已停止运行 
@@ -232,4 +363,4 @@ bool SocketCAN::startReceiverThread(int thread_priority)
   return true;
 }
 
-}  // namespace can
+}  // namespace damiao

@@ -38,3 +38,5 @@ log/
 
 # IDE files
 .vscode/
+
+__pycache__/

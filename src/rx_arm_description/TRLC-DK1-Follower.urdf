@@ -28,7 +28,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/base_link.glb" />
+          filename="package://rx_arm_description/meshes/visual/base_link.glb" />
       </geometry>
     </visual>
     <collision>
@@ -37,7 +37,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/base_link.stl" />
+          filename="package://rx_arm_description/meshes/collision/base_link.stl" />
       </geometry>
     </collision>
   </link>
@@ -54,7 +54,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/link1-2.glb" />
+          filename="package://rx_arm_description/meshes/visual/link1-2.glb" />
       </geometry>
     </visual>
     <collision>
@@ -63,7 +63,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/link1-2.stl" />
+          filename="package://rx_arm_description/meshes/collision/link1-2.stl" />
       </geometry>
     </collision>
   </link>
@@ -98,7 +98,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/link2-3.glb" />
+          filename="package://rx_arm_description/meshes/visual/link2-3.glb" />
       </geometry>
     </visual>
     <collision>
@@ -107,7 +107,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/link2-3.stl" />
+          filename="package://rx_arm_description/meshes/collision/link2-3.stl" />
       </geometry>
     </collision>
   </link>
@@ -142,7 +142,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/link3-4.glb" />
+          filename="package://rx_arm_description/meshes/visual/link3-4.glb" />
       </geometry>
     </visual>
     <collision>
@@ -151,7 +151,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/link3-4.stl" />
+          filename="package://rx_arm_description/meshes/collision/link3-4.stl" />
       </geometry>
     </collision>
   </link>
@@ -186,7 +186,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/link4-5.glb" />
+          filename="package://rx_arm_description/meshes/visual/link4-5.glb" />
       </geometry>
     </visual>
     <collision>
@@ -195,7 +195,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/link4-5.stl" />
+          filename="package://rx_arm_description/meshes/collision/link4-5.stl" />
       </geometry>
     </collision>
   </link>
@@ -230,7 +230,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/link5-6.glb" />
+          filename="package://rx_arm_description/meshes/visual/link5-6.glb" />
       </geometry>
     </visual>
     <collision>
@@ -239,7 +239,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/link5-6.stl" />
+          filename="package://rx_arm_description/meshes/collision/link5-6.stl" />
       </geometry>
     </collision>
   </link>
@@ -274,7 +274,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/link6-7.glb" />
+          filename="package://rx_arm_description/meshes/visual/link6-7.glb" />
       </geometry>
     </visual>
     <collision>
@@ -283,7 +283,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/link6-7.stl" />
+          filename="package://rx_arm_description/meshes/collision/link6-7.stl" />
       </geometry>
     </collision>
   </link>
@@ -318,7 +318,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/finger_left.glb" />
+          filename="package://rx_arm_description/meshes/visual/finger_left.glb" />
       </geometry>
     </visual>
     <collision>
@@ -327,7 +327,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/finger_left.stl" />
+          filename="package://rx_arm_description/meshes/collision/finger_left.stl" />
       </geometry>
     </collision>
   </link>
@@ -361,7 +361,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/visual/finger_right.glb" />
+          filename="package://rx_arm_description/meshes/visual/finger_right.glb" />
       </geometry>
     </visual>
     <collision>
@@ -370,7 +370,7 @@
         rpy="0 0 0" />
       <geometry>
         <mesh
-          filename="package://rx_arm_describtion/meshes/collision/finger_right.stl" />
+          filename="package://rx_arm_description/meshes/collision/finger_right.stl" />
       </geometry>
     </collision>
   </link>

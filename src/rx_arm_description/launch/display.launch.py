@@ -10,7 +10,7 @@ from launch_ros.substitutions import FindPackageShare
 
 def generate_launch_description():
     # Get the package directory
-    pkg_dir = FindPackageShare(package='rx_arm_describtion').find('rx_arm_describtion')
+    pkg_dir = FindPackageShare(package='rx_arm_description').find('rx_arm_description')
     
     # URDF file path
     urdf_file = os.path.join(pkg_dir, 'TRLC-DK1-Follower.urdf')

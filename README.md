@@ -122,6 +122,12 @@ ros2 launch rx_moveit spawn_controllers.launch.py
 ### 6. 使用MoveIt2进行运动规划
 
 ```bash
+# 配置MoveIt2
+ros2 launch moveit_setup_assistant setup_assistant.launch.py
+
+# moveit实机与仿真
+src/rx_moveit/config/TRLC-DK1-Follower.urdf.xacro 修改 “RealSystem or FakeSystem“
+
 # 启动完整的MoveIt2演示
 ros2 launch rx_moveit demo.launch.py
 

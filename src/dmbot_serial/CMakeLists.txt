@@ -35,14 +35,12 @@ if(USE_ROS1)
     ${catkin_INCLUDE_DIRS}
   )
 
-  # 生成库
   add_library(motor
     src/protocol/damiao.cpp
     src/protocol/socketcan.cpp
   )
   target_link_libraries(motor ${catkin_LIBRARIES} Threads::Threads)
 
-  # 生成可执行文件
   add_executable(test_motor src/test.cpp)
   target_link_libraries(test_motor motor ${catkin_LIBRARIES})
 
@@ -59,7 +57,6 @@ elseif(USE_ROS2)
   find_package(rclcpp REQUIRED)
   find_package(std_msgs REQUIRED)
   find_package(sensor_msgs REQUIRED)
-  # ROS2 Control dependencies
   find_package(hardware_interface REQUIRED)
   find_package(pluginlib REQUIRED)
   find_package(controller_interface REQUIRED)
@@ -67,7 +64,7 @@ elseif(USE_ROS2)
 
   include_directories(include)
 
-  # 生成库（共享库，用于插件加载）
+  # 生成库（共享库）
   add_library(motor SHARED
     src/protocol/damiao.cpp
     src/protocol/socketcan.cpp
@@ -82,7 +79,7 @@ elseif(USE_ROS2)
   )
   target_link_libraries(motor Threads::Threads)
 
-  # 生成可执行文件
+  # 生成测试可执行文件
   add_executable(test_motor src/test.cpp)
   ament_target_dependencies(test_motor rclcpp std_msgs)
   target_link_libraries(test_motor motor)
@@ -91,17 +88,27 @@ elseif(USE_ROS2)
   ament_target_dependencies(motor_controller_node rclcpp std_msgs sensor_msgs)
   target_link_libraries(motor_controller_node motor)
 
-  # Export hardware interface plugin
+  # --- 关键修改区 ---
+  
+  # 1. 导出插件描述文件（生成 ament 索引的关键）
   pluginlib_export_plugin_description_file(hardware_interface dmbot_hardware_interface.xml)
 
+  # 2. 安装目标和文件
   install(TARGETS motor test_motor motor_controller_node
     ARCHIVE DESTINATION lib
     LIBRARY DESTINATION lib
     RUNTIME DESTINATION lib/${PROJECT_NAME}
   )
   install(DIRECTORY include/ DESTINATION include)
+  
+  # 确保 XML 文件被安装到 share 目录，以便 package.xml 里的 ${prefix} 能找到它
   install(FILES dmbot_hardware_interface.xml DESTINATION share/${PROJECT_NAME})
 
+  # 3. 导出库和依赖包（修正了之前填写的 xml 文件名错误）
+  ament_export_libraries(motor)
+  ament_export_dependencies(rclcpp hardware_interface pluginlib controller_interface)
+
+  # 4. 必须最后调用
   ament_package()
 
 # ========== 5. 纯 CMake 分支 ==========

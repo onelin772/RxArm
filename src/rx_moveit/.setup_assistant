@@ -7,7 +7,7 @@ moveit_setup_assistant_config:
   package_settings:
     author_name: Rx lin
     author_email: 836970853@qq.com
-    generated_timestamp: 1772635110
+    generated_timestamp: 1772692568
   control_xacro:
     command:
       - position

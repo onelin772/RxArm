@@ -2,9 +2,6 @@ cmake_minimum_required(VERSION 3.22)
 project(rx_moveit)
 
 find_package(ament_cmake REQUIRED)
-find_package(dmbot_serial REQUIRED)
-
-ament_export_dependencies(dmbot_serial)
 
 ament_package()
 

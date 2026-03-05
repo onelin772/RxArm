@@ -3,12 +3,12 @@
     <xacro:arg name="initial_positions_file" default="initial_positions.yaml" />
 
     <!-- Import TRLC-DK1-Follower urdf file -->
-    <xacro:include filename="$(find rx_arm_describtion)/TRLC-DK1-Follower.urdf" />
+    <xacro:include filename="$(find rx_arm_description)/TRLC-DK1-Follower.urdf" />
 
     <!-- Import control_xacro -->
     <xacro:include filename="TRLC-DK1-Follower.ros2_control.xacro" />
 
-
+    <!--  RealSystem or FakeSystem -->
     <xacro:TRLC-DK1-Follower_ros2_control name="FakeSystem" initial_positions_file="$(arg initial_positions_file)"/>
 
 </robot>

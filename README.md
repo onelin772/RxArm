@@ -83,12 +83,56 @@ ros2 run dmbot_serial motor_controller_node
 ros2 run dmbot_serial motor_controller_node --ros-args \
   -p can_interface:=can0 \
   -p motor_ids:=[1,2,3,4,5,6] \
-  -p motor_types:=["DM4310","DM4310","DM4310","DM4310","DM4310","DM4310"] \
+  -p motor_types:=["DM4340","DM4340","DM4340","DM4310","DM4310","DM4310"] \
   -p control_mode:=0 \
   -p use_canfd:=true
 ```
 
-## 控制接口
+### 5. 使用ROS2 Control
+
+#### 5.1 启动硬件接口
+
+```bash
+# 启动硬件接口和控制器管理器
+ros2 launch rx_moveit rsp.launch.py
+```
+
+#### 5.2 启动控制器
+
+```bash
+# 启动控制器
+ros2 launch rx_moveit spawn_controllers.launch.py
+```
+
+#### 5.3 控制器配置
+
+- **关节状态广播器**：发布关节状态信息
+- **轨迹控制器**：处理关节轨迹命令
+- **力矩控制器**：处理力矩控制命令
+
+### 5.4 硬件接口参数
+
+| 参数名 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| can_interface | string | can0 | CAN接口名称 |
+| motor_ids | vector<int> | [1,2,3,4,5,6] | 电机ID列表 |
+| motor_types | vector<string> | ["DM4340","DM4340","DM4340","DM4310","DM4310","DM4310"] | 电机类型列表 |
+| use_canfd | bool | true | 是否使用CANFD模式 |
+
+### 6. 使用MoveIt2进行运动规划
+
+```bash
+# 启动完整的MoveIt2演示
+ros2 launch rx_moveit demo.launch.py
+
+# 仅启动MoveGroup节点
+ros2 launch rx_moveit move_group.launch.py
+
+# 仅启动RViz可视化
+ros2 launch rx_moveit moveit_rviz.launch.py
+```
+
+## c控制接口
 
 ### 1. 电机命令接口
 
@@ -150,22 +194,41 @@ ros2 topic pub /motor_commands std_msgs/msg/Float64MultiArray "{
    - 支持CAN/CANFD通信
    - 支持多种控制模式（MIT、位置速度、速度）
    - 实时发布电机状态
+   - 自动重连功能
+   - 错误处理机制
 
-2. **机械臂模型**
+2. **ROS2 Control集成**
+   - 硬件接口实现（SystemInterface）
+   - 支持位置、速度、力矩控制接口
+   - 控制器管理器配置
+   - 关节状态广播
+
+
+3. **MoveIt2集成**
+   - 运动规划配置
+   - 控制器配置
+   - RViz可视化界面
+   - 逆运动学求解
+
+
+4. **机械臂模型**
    - URDF模型创建
    - 网格模型加载
    - RViz可视化配置
+   - 碰撞模型配置
 
-3. **机器人状态发布**
+5. **机器人状态发布**
    - 关节状态发布
    - TF变换发布
 
 ### 待实现功能
 
-1. 逆运动学控制
-2. 运动规划
-3. 末端执行器控制
-4. 碰撞检测
+1. 末端执行器（夹爪）控制
+2. 相机功能
+3. 视觉引导功能
+
+
+
 
 ## 注意事项
 
@@ -177,23 +240,71 @@ ros2 topic pub /motor_commands std_msgs/msg/Float64MultiArray "{
 
 ## 故障排除
 
+### 电机控制问题
+
 1. **电机无法使能**：
    - 检查CAN接口是否正确配置
    - 检查电机ID是否正确
    - 检查设备权限（是否需要sudo）
+   - 检查CAN总线是否有终端电阻
 
-2. **RViz中看不到机器人模型**：
+2. **CAN通信错误**：
+   - 检查USB转CANFD设备是否正确连接
+   - 检查CAN接口波特率设置
+   - 检查电机接线是否正确
+   - 检查是否有其他设备占用CAN接口
+
+### ROS2 Control问题
+
+3. **硬件接口初始化失败**：
+   - 检查CAN接口是否可用
+   - 检查电机ID配置是否正确
+   - 检查电机类型配置是否与实际电机匹配
+   - 查看日志获取详细错误信息
+
+4. **控制器加载失败**：
+   - 检查控制器配置文件是否正确
+   - 确保硬件接口已正确实现所需的控制模式
+   - 检查控制器依赖是否已安装
+   - 查看日志获取详细错误信息
+   - 确保控制器类型正确设置（如 `joint_trajectory_controller/JointTrajectoryController`）
+
+5. **编译错误**：
+   - **依赖问题**：确保所有ROS2 Control依赖已正确安装
+
+### MoveIt2问题
+
+5. **运动规划失败**：
+   - 检查关节限位和碰撞检测设置
+   - 确保机器人处于安全起始位置
+   - 检查逆运动学求解器配置
+   - 检查机器人状态是否正确发布
+
+6. **RViz可视化问题**：
    - 检查URDF文件中的网格资源路径是否正确
    - 确保已构建并安装了rx_arm_describtion包
    - 检查rviz配置文件是否正确
+   - 检查TF变换是否正确发布
 
-3. **运动规划失败**：
-   - 检查关节限位和碰撞检测设置
-   - 确保机器人处于安全起始位置
+### 通用问题
 
-4. **夹爪无法正常工作**：
+7. **夹爪无法正常工作**：
    - 检查夹爪控制器的配置
    - 确保夹爪电机已正确接线
+
+8. **节点启动失败**：
+   - 检查ROS2环境是否正确设置
+   - 确保所有依赖包已安装
+   - 查看日志获取详细错误信息
+
+9. **网格路径错误**：
+   - 确保URDF文件中的网格路径使用 `package://rx_arm_describtion/meshes/` 格式
+   - 确保网格文件已正确放置在对应目录
+
+10. **CAN缓冲区满**：
+    - 检查CAN总线负载
+    - 确保电机ID配置正确
+    - 检查是否有不必要的电机ID被配置
 
 ## 联系方式
 

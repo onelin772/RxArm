@@ -5,8 +5,13 @@
 
         <ros2_control name="${name}" type="system">
             <hardware>
-                <!-- By default, set up controllers for simulation. This won't work on real hardware -->
-                <plugin>mock_components/GenericSystem</plugin>
+                <!-- 使用达妙电机硬件接口 -->
+                <plugin>dmbot_serial_hardware/DmbotHardwareInterface</plugin>
+                <param name="can_interface">can0</param>
+                <param name="motor_ids">[1, 2, 3, 4, 5, 6]</param>
+                <param name="motor_types">["DM4340", "DM4340", "DM4340", "DM4310", "DM4310", "DM4310"]</param>
+                <param name="control_mode">0</param>
+                <param name="use_canfd">true</param>
             </hardware>
             <joint name="joint1">
                 <command_interface name="position"/>

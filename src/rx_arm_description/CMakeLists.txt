@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(rx_arm_describtion)
+project(rx_arm_description)
 
 # Default to C99
 if(NOT CMAKE_C_STANDARD)
